@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國籍航空直航各艙等哩程計算機 (2026年基準)</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Noto Sans TC & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 設定 Tailwind 自訂字體與顏色 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        ci: {
+                            DEFAULT: '#D14B8F', // 華航梅花紫紅
+                            light: '#FCEEF5',
+                            dark: '#9E2A63',
+                            badge: '#5C3A72'
+                        },
+                        br: {
+                            DEFAULT: '#006E3A', // 長榮經典綠
+                            light: '#E6F4EC',
+                            dark: '#004D28',
+                            accent: '#E87722'
+                        },
+                        jx: {
+                            DEFAULT: '#8C6D46', // 星宇曜石金銅
+                            light: '#F7F3ED',
+                            dark: '#3A322C',
+                            slate: '#262930'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 列印 A4 報表專用樣式 */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .card-shadow {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            .page-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            header {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border-bottom: 2px solid #0f172a !important;
+                padding: 12px 0 !important;
+            }
+            header * {
+                color: #0f172a !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+        /* 數字等寬顯示方便對齊 */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- 頂部標題區 -->
+    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                            2026 年資料基準
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                            台灣出發直航航線
+                        </span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2.5">
+                        <svg class="w-8 h-8 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                        國籍航空直航各艙等哩程計算機
+                    </h1>
+                    <p class="mt-2 text-sm sm:text-base text-slate-300 max-w-2xl">
+                        即時試算與比較 <strong class="text-white">中華航空 (CI)</strong>、<strong class="text-white">長榮航空 (BR)</strong>、<strong class="text-white">星宇航空 (JX)</strong> 各艙等與子艙等可累積之獎勵哩程與卡籍加成。
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 no-print">
+                    <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/20 text-white text-sm font-medium transition shadow-sm cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        列印 A4 報表
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- 模式切換分頁 (Tabs) -->
+        <nav class="flex p-1.5 bg-slate-200/80 rounded-2xl border border-slate-300/60 no-print" aria-label="功能模式切換">
+            <button type="button" id="tabCalculatorBtn" onclick="switchMode('calculator')"
+                class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-white text-sky-700 shadow-sm cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+                航線哩程試算
+            </button>
+            <button type="button" id="tabReverseBtn" onclick="switchMode('reverse')"
+                class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                </svg>
+                缺口哩程反查
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">新功能</span>
+            </button>
+        </nav>
+
+        <!-- 計算公式提示列 -->
+        <section class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="p-2 bg-sky-100 text-sky-700 rounded-xl shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-sky-800">哩程計算公式</div>
+                    <div class="text-sm sm:text-base font-semibold text-slate-800 mt-0.5">
+                        飛行距離 (TPM/IATA) <span class="text-sky-600 mx-1">×</span> 艙等累積比例 <span class="text-sky-600 mx-1">×</span> (1 + 卡籍加成) <span class="text-sky-600 mx-1">×</span> (單程 1 / 來回 2)
+                    </div>
+                </div>
+            </div>
+            <div class="text-xs text-slate-600 bg-white/80 px-3 py-1.5 rounded-lg border border-sky-100 shrink-0 tabular-nums" id="currentConfigBadge">
+                目前設定：來回 (×2)｜無卡籍加成 (+0%)
+            </div>
+        </section>
+
+        <!-- ==================== 模式一：航線哩程試算 ==================== -->
+        <div id="calculatorModeView" class="space-y-6">
+
+        <!-- 查詢與篩選控制面板 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 no-print">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+                
+                <!-- 搜尋框 -->
+                <div class="lg:col-span-4">
+                    <label for="searchInput" class="block text-xs font-bold text-slate-700 mb-1.5">搜尋城市或機場代碼</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <input type="text" id="searchInput" placeholder="例如：NRT、東京、LAX、洛杉磯..." 
+                            class="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                        <button id="clearSearchBtn" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="清除搜尋">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 區域篩選 -->
+                <div class="lg:col-span-2">
+                    <label for="regionSelect" class="block text-xs font-bold text-slate-700 mb-1.5">航線區域</label>
+                    <select id="regionSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition cursor-pointer">
+                        <option value="all">全部區域 (36)</option>
+                        <option value="東北亞">東北亞</option>
+                        <option value="東南亞">東南亞</option>
+                        <option value="港澳">港澳</option>
+                        <option value="北美">北美</option>
+                        <option value="歐洲">歐洲</option>
+                        <option value="大洋洲">大洋洲</option>
+                    </select>
+                </div>
+
+                <!-- 航空公司篩選 -->
+                <div class="lg:col-span-3">
+                    <label for="airlineSelect" class="block text-xs font-bold text-slate-700 mb-1.5">航空公司篩選</label>
+                    <select id="airlineSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition cursor-pointer">
+                        <option value="all">全部比較 (華航 / 長榮 / 星宇)</option>
+                        <option value="BR">長榮航空 (BR)</option>
+                        <option value="JX">星宇航空 (JX)</option>
+                        <option value="CI">中華航空 (CI)</option>
+                    </select>
+                </div>
+
+                <!-- 行程類型切換 -->
+                <div class="lg:col-span-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">行程類型</label>
+                    <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+                        <button type="button" data-trip="1" class="trip-btn py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                            單程 (×1)
+                        </button>
+                        <button type="button" data-trip="2" class="trip-btn py-1.5 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm cursor-pointer">
+                            來回 (×2)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 會員卡籍加成 -->
+                <div class="md:col-span-2 lg:col-span-6">
+                    <label for="tierSelect" class="block text-xs font-bold text-slate-700 mb-1.5">會員卡籍獎勵加成</label>
+                    <select id="tierSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition cursor-pointer">
+                        <option value="0">無加成 (+0%) — 一般會員 (華夏 / 綠卡 / 旅人)</option>
+                        <option value="0.15">銀卡 / 進階卡 (+15%) — 華航金卡 / 長榮銀卡 / 星宇探險者</option>
+                        <option value="0.25">金卡 / 翡翠 (+25%) — 華航翡翠卡 / 長榮金卡 / 星宇洞察者</option>
+                        <option value="0.30">鑽石 / 晶鑽 (+30%) — 華航晶鑽卡 / 長榮鑽石卡 / 星宇銀河</option>
+                    </select>
+                </div>
+
+                <!-- 自訂飛行距離計算 -->
+                <div class="md:col-span-2 lg:col-span-6">
+                    <label for="customMilesInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        自訂飛行距離計算 <span class="font-normal text-slate-500">(輸入單程哩程數，即時於上方顯示試算結果)</span>
+                    </label>
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <input type="number" id="customMilesInput" min="1" max="15000" placeholder="例如：3500" 
+                                class="w-full pl-3 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition tabular-nums">
+                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-semibold text-slate-400">mi</span>
+                        </div>
+                        <button type="button" id="resetFiltersBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition shrink-0 cursor-pointer">
+                            重設篩選
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 自訂飛行距離結果卡片（有輸入時動態顯示） -->
+        <section id="customResultSection" class="hidden"></section>
+
+        <!-- 航線列表統計與快速提示 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                熱門直航航線試算清單
+                <span id="routeCountBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700 tabular-nums">
+                    36 條航線
+                </span>
+            </h2>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-br"></span>長榮 BR</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-jx"></span>星宇 JX</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-ci"></span>華航 CI</span>
+                <span class="text-slate-400 hidden sm:inline">｜ 點擊航線卡片可展開/收合詳細子艙等</span>
+            </div>
+        </div>
+
+        <!-- 航線卡片容器 -->
+        <section id="routesContainer" class="space-y-4">
+            <!-- 由 JavaScript 動態渲染 -->
+        </section>
+
+        <!-- 查無資料狀態 -->
+        <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <h3 class="text-base font-bold text-slate-700">找不到符合條件的航線</h3>
+            <p class="text-sm text-slate-500 mt-1">請嘗試清除搜尋關鍵字、切換區域，或使用上方「自訂飛行距離」功能計算。</p>
+        </div>
+
+        </div> <!-- 結束 #calculatorModeView -->
+
+        <!-- ==================== 模式二：缺口哩程反查 ==================== -->
+        <div id="reverseModeView" class="hidden space-y-6">
+            <!-- 反查控制面板 -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 no-print">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+                    <!-- 缺少的哩程數輸入 -->
+                    <div class="md:col-span-2 lg:col-span-6">
+                        <label for="targetMilesInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            輸入缺少的哩程數 <span class="font-normal text-slate-500">(目標至少需要累積的哩程)</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="targetMilesInput" min="1" max="100000" value="5000" placeholder="例如：5000"
+                                class="w-full pl-3.5 pr-12 py-2.5 bg-emerald-50/50 border-2 border-emerald-400 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition tabular-nums">
+                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold text-emerald-700">mi</span>
+                        </div>
+                        <!-- 常用快捷按鈕 -->
+                        <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                            <span class="text-[11px] text-slate-500 font-medium mr-1">快捷填入：</span>
+                            <button type="button" onclick="setTargetMiles(1500)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-semibold transition cursor-pointer tabular-nums">+1,500</button>
+                            <button type="button" onclick="setTargetMiles(3000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-semibold transition cursor-pointer tabular-nums">+3,000</button>
+                            <button type="button" onclick="setTargetMiles(5000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-semibold transition cursor-pointer tabular-nums">+5,000</button>
+                            <button type="button" onclick="setTargetMiles(10000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-semibold transition cursor-pointer tabular-nums">+10,000</button>
+                            <button type="button" onclick="setTargetMiles(20000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-semibold transition cursor-pointer tabular-nums">+20,000</button>
+                        </div>
+                    </div>
+
+                    <!-- 最高艙等限制 -->
+                    <div class="lg:col-span-3">
+                        <label for="maxCabinSelect" class="block text-xs font-bold text-slate-700 mb-1.5">最高艙等限制</label>
+                        <select id="maxCabinSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition cursor-pointer">
+                            <option value="all">全部艙等 (含商務 / 頭等)</option>
+                            <option value="economy">僅限經濟艙 (最省預算)</option>
+                            <option value="premium">豪華經濟艙以下</option>
+                            <option value="business">商務艙以下</option>
+                        </select>
+                    </div>
+
+                    <!-- 排序方式 -->
+                    <div class="lg:col-span-3">
+                        <label for="reverseSortSelect" class="block text-xs font-bold text-slate-700 mb-1.5">推薦排序方式</label>
+                        <select id="reverseSortSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition cursor-pointer">
+                            <option value="overflow">最精準達標 (溢出哩程最少)</option>
+                            <option value="distance">飛行距離最短 (省時省錢)</option>
+                        </select>
+                    </div>
+
+                    <!-- 航空公司篩選 (連動) -->
+                    <div class="lg:col-span-4">
+                        <label for="reverseAirlineSelect" class="block text-xs font-bold text-slate-700 mb-1.5">航空公司篩選</label>
+                        <select id="reverseAirlineSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition cursor-pointer">
+                            <option value="all">全部比較 (華航 / 長榮 / 星宇)</option>
+                            <option value="BR">長榮航空 (BR)</option>
+                            <option value="JX">星宇航空 (JX)</option>
+                            <option value="CI">中華航空 (CI)</option>
+                        </select>
+                    </div>
+
+                    <!-- 行程類型切換 (連動) -->
+                    <div class="lg:col-span-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">行程類型</label>
+                        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+                            <button type="button" data-trip="1" class="trip-btn py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                                單程 (×1)
+                            </button>
+                            <button type="button" data-trip="2" class="trip-btn py-1.5 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm cursor-pointer">
+                                來回 (×2)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 會員卡籍加成 (連動) -->
+                    <div class="md:col-span-2 lg:col-span-4">
+                        <label for="reverseTierSelect" class="block text-xs font-bold text-slate-700 mb-1.5">會員卡籍獎勵加成</label>
+                        <select id="reverseTierSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition cursor-pointer">
+                            <option value="0">無加成 (+0%) — 一般會員</option>
+                            <option value="0.15">銀卡 / 進階卡 (+15%)</option>
+                            <option value="0.25">金卡 / 翡翠 (+25%)</option>
+                            <option value="0.30">鑽石 / 晶鑽 (+30%)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 反查結果統計標頭 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    推薦達標航點與最低艙等
+                    <span id="reverseCountBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 tabular-nums">
+                        計算中...
+                    </span>
+                </h2>
+                <div class="text-xs text-slate-500" id="reverseSummaryHint">
+                    點擊推薦卡片可檢視該航點所有達標子艙等
+                </div>
+            </div>
+
+            <!-- 反查結果卡片容器 -->
+            <section id="reverseResultsContainer" class="space-y-3">
+                <!-- 由 JavaScript 動態渲染 -->
+            </section>
+
+            <!-- 無法單趟補齊提示 -->
+            <div id="reverseEmptyState" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-8 sm:p-10 text-center">
+                <svg class="w-12 h-12 text-amber-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <h3 class="text-base font-bold text-amber-900">單趟直航無法補足此缺口</h3>
+                <p class="text-sm text-amber-800/80 mt-1.5 max-w-lg mx-auto">
+                    在目前的篩選條件下，沒有任何單一國籍航空直航航線能一次補齊 <strong id="emptyTargetDisplay" class="tabular-nums"></strong> 哩程。建議調降目標哩程、放寬「最高艙等限制」、切換為「來回 (×2)」，或拆分為多趟飛行。
+                </p>
+            </div>
+        </div> <!-- 結束 #reverseModeView -->
+
+    </main>
+
+    <!-- 頁尾免責聲明 -->
+    <footer class="mt-12 bg-slate-900 text-slate-400 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-xs sm:text-sm space-y-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p class="font-semibold text-slate-200">免責聲明與資料基準 (2026)</p>
+                <p class="text-slate-500">台灣出發直航各艙等哩程參考工具</p>
+            </div>
+            <p class="leading-relaxed">
+                本網頁所列之 IATA / TPM 飛行距離為約略參考值，各航空（中華航空 CI、長榮航空 BR、星宇航空 JX）之艙等累積比例、卡籍加成規則、航段數計算與不累積哩程子艙等（例如華航 O/Z/L/X/G/S 等艙等、星宇 Q 艙等），皆可能隨官方政策調整而異動。實際累積之哩程數與會籍資格，請務必以各航空公司官方網站最新公告及最終入帳結果為準。
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript 邏輯 -->
+    <script>
+        // 熱門直航航線資料庫 (台灣出發約略 IATA 單程哩程數)
+        const ROUTES_DATA = [
+            // 港澳
+            { region: '港澳', city: '香港', code: 'HKG', miles: 501, airlines: ['CI', 'BR', 'JX'] },
+            { region: '港澳', city: '澳門', code: 'MFM', miles: 530, airlines: ['BR', 'JX'] },
+            // 東北亞
+            { region: '東北亞', city: '東京成田', code: 'NRT', miles: 1330, airlines: ['CI', 'BR', 'JX'] },
+            { region: '東北亞', city: '東京羽田', code: 'HND', miles: 1304, airlines: ['CI', 'BR'] },
+            { region: '東北亞', city: '大阪', code: 'KIX', miles: 1057, airlines: ['CI', 'BR', 'JX'] },
+            { region: '東北亞', city: '札幌', code: 'CTS', miles: 1715, airlines: ['CI', 'BR', 'JX'] },
+            { region: '東北亞', city: '福岡', code: 'FUK', miles: 810, airlines: ['CI', 'BR', 'JX'] },
+            { region: '東北亞', city: '首爾仁川', code: 'ICN', miles: 905, airlines: ['CI', 'BR'] },
+            { region: '東北亞', city: '沖繩', code: 'OKA', miles: 395, airlines: ['CI', 'BR', 'JX'] },
+            // 東南亞
+            { region: '東南亞', city: '曼谷', code: 'BKK', miles: 1548, airlines: ['CI', 'BR', 'JX'] },
+            { region: '東南亞', city: '新加坡', code: 'SIN', miles: 2000, airlines: ['CI', 'BR', 'JX'] },
+            { region: '東南亞', city: '吉隆坡', code: 'KUL', miles: 2005, airlines: ['CI', 'BR', 'JX'] },
+            { region: '東南亞', city: '峇里島', code: 'DPS', miles: 2370, airlines: ['CI', 'BR'] },
+            { region: '東南亞', city: '胡志明市', code: 'SGN', miles: 1375, airlines: ['CI', 'BR', 'JX'] },
+            { region: '東南亞', city: '馬尼拉', code: 'MNL', miles: 735, airlines: ['CI', 'BR', 'JX'] },
+            // 北美
+            { region: '北美', city: '洛杉磯', code: 'LAX', miles: 6781, airlines: ['CI', 'BR', 'JX'] },
+            { region: '北美', city: '舊金山', code: 'SFO', miles: 6445, airlines: ['CI', 'BR', 'JX'] },
+            { region: '北美', city: '西雅圖', code: 'SEA', miles: 6065, airlines: ['CI', 'BR', 'JX'] },
+            { region: '北美', city: '溫哥華', code: 'YVR', miles: 5960, airlines: ['CI', 'BR'] },
+            { region: '北美', city: '紐約', code: 'JFK', miles: 7780, airlines: ['CI', 'BR'] },
+            { region: '北美', city: '芝加哥', code: 'ORD', miles: 7430, airlines: ['BR'] },
+            { region: '北美', city: '安大略', code: 'ONT', miles: 6810, airlines: ['CI', 'JX'] },
+            { region: '北美', city: '鳳凰城', code: 'PHX', miles: 7150, airlines: ['CI', 'JX'] },
+            // 歐洲
+            { region: '歐洲', city: '倫敦', code: 'LHR', miles: 6070, airlines: ['CI', 'BR'] },
+            { region: '歐洲', city: '阿姆斯特丹', code: 'AMS', miles: 5860, airlines: ['CI', 'BR'] },
+            { region: '歐洲', city: '法蘭克福', code: 'FRA', miles: 5815, airlines: ['CI'] },
+            { region: '歐洲', city: '巴黎', code: 'CDG', miles: 6090, airlines: ['BR'] },
+            { region: '歐洲', city: '米蘭', code: 'MXP', miles: 5940, airlines: ['BR'] },
+            { region: '歐洲', city: '維也納', code: 'VIE', miles: 5585, airlines: ['CI', 'BR'] },
+            { region: '歐洲', city: '羅馬', code: 'FCO', miles: 5970, airlines: ['CI'] },
+            { region: '歐洲', city: '布拉格', code: 'PRG', miles: 5575, airlines: ['CI'] },
+            { region: '歐洲', city: '慕尼黑', code: 'MUC', miles: 5750, airlines: ['BR'] },
+            // 大洋洲
+            { region: '大洋洲', city: '雪梨', code: 'SYD', miles: 4500, airlines: ['CI'] },
+            { region: '大洋洲', city: '布里斯本', code: 'BNE', miles: 4185, airlines: ['CI', 'BR'] },
+            { region: '大洋洲', city: '墨爾本', code: 'MEL', miles: 4595, airlines: ['CI'] },
+            { region: '大洋洲', city: '奧克蘭', code: 'AKL', miles: 5525, airlines: ['CI'] }
+        ];
+
+        // 各航空公司艙等與子艙等累積比例定義
+        const AIRLINE_RULES = {
+            BR: {
+                code: 'BR',
+                name: '長榮航空',
+                enName: 'EVA Air',
+                colorClass: 'text-br',
+                bgLight: 'bg-br-light',
+                borderClass: 'border-br/30',
+                headerBg: 'bg-br text-white',
+                note: '顯示對應單程/來回航段數。',
+                cabins: [
+                    {
+                        cabin: '皇璽桂冠 / 商務艙',
+                        tiers: [
+                            { label: '尊寵', booking: 'C', rate: 1.75, seg: 2.0 },
+                            { label: '經典', booking: 'J', rate: 1.50, seg: 1.75 },
+                            { label: '基本', booking: 'D', rate: 1.25, seg: 1.5 }
+                        ]
+                    },
+                    {
+                        cabin: '豪華經濟艙',
+                        tiers: [
+                            { label: '尊寵', booking: 'K', rate: 1.25, seg: 1.5 },
+                            { label: '經典', booking: 'L/T', rate: 1.15, seg: 1.25 },
+                            { label: '基本', booking: 'P', rate: 1.00, seg: 1.0 }
+                        ]
+                    },
+                    {
+                        cabin: '經濟艙',
+                        tiers: [
+                            { label: '尊寵', booking: 'Y/B', rate: 1.00, seg: 1.0 },
+                            { label: '經典', booking: 'M/H/Q', rate: 0.75, seg: 0.75 },
+                            { label: '基本', booking: 'S/W/V', rate: 0.50, seg: 0.5 }
+                        ]
+                    }
+                ]
+            },
+            JX: {
+                code: 'JX',
+                name: '星宇航空',
+                enName: 'STARLUX Airlines',
+                colorClass: 'text-jx-dark',
+                bgLight: 'bg-jx-light',
+                borderClass: 'border-jx/30',
+                headerBg: 'bg-jx-slate text-amber-100',
+                note: '限量 Q 艙累積比例為 0%。',
+                cabins: [
+                    {
+                        cabin: '頭等艙',
+                        tiers: [
+                            { label: '全額', booking: 'A/F', rate: 2.00 }
+                        ]
+                    },
+                    {
+                        cabin: '商務艙',
+                        tiers: [
+                            { label: '全額', booking: 'J', rate: 1.75 },
+                            { label: '基本', booking: 'C', rate: 1.50 },
+                            { label: '超值', booking: 'D', rate: 1.30 }
+                        ]
+                    },
+                    {
+                        cabin: '豪華經濟艙',
+                        tiers: [
+                            { label: '全額', booking: 'W', rate: 1.25 },
+                            { label: '基本', booking: 'R', rate: 1.15 },
+                            { label: '超值', booking: 'E', rate: 1.05 }
+                        ]
+                    },
+                    {
+                        cabin: '經濟艙',
+                        tiers: [
+                            { label: '全額', booking: 'H/B/Y', rate: 1.00 },
+                            { label: '基本', booking: 'L/M/K', rate: 0.80 },
+                            { label: '超值', booking: 'N/S/V', rate: 0.60 },
+                            { label: '限量', booking: 'Q', rate: 0.00 }
+                        ]
+                    }
+                ]
+            },
+            CI: {
+                code: 'CI',
+                name: '中華航空',
+                enName: 'China Airlines',
+                colorClass: 'text-ci-dark',
+                bgLight: 'bg-ci-light',
+                borderClass: 'border-ci/30',
+                headerBg: 'bg-ci text-white',
+                note: '註：O / Z / L / X / G / S 等子艙等不累積哩程，實際請以華航官網試算器為準。',
+                cabins: [
+                    {
+                        cabin: '商務艙',
+                        tiers: [
+                            { label: '全額 / 高', booking: 'J (參考)', rate: 1.75 },
+                            { label: '標準 / 中', booking: 'C (參考)', rate: 1.50 },
+                            { label: '基本 / 低', booking: 'D (參考)', rate: 1.25 }
+                        ]
+                    },
+                    {
+                        cabin: '豪華經濟艙',
+                        tiers: [
+                            { label: '尊爵 / 高', booking: 'W (參考)', rate: 1.25 },
+                            { label: '基本 / 低', booking: 'U/E (參考)', rate: 1.00 }
+                        ]
+                    },
+                    {
+                        cabin: '經濟艙',
+                        tiers: [
+                            { label: '全額 / 高', booking: 'Y/B/M (參考)', rate: 1.00 },
+                            { label: '標準 / 中', booking: 'K/V/T (參考)', rate: 0.75 },
+                            { label: '優惠 / 低', booking: 'R/Q/H/N (參考)', rate: 0.50 },
+                            { label: '不累積', booking: 'O/Z/L/X/G/S', rate: 0.00 }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // 應用程式狀態
+        const state = {
+            mode: 'calculator', // 'calculator' | 'reverse'
+            search: '',
+            region: 'all',
+            airline: 'all',
+            tripMultiplier: 2, // 預設來回
+            tierBonus: 0,      // 預設無加成
+            customMiles: '',
+            // 反查模式專用狀態
+            targetMiles: 5000,
+            maxCabin: 'all',
+            reverseSort: 'overflow'
+        };
+
+        // DOM 元素
+        const tabCalculatorBtn = document.getElementById('tabCalculatorBtn');
+        const tabReverseBtn = document.getElementById('tabReverseBtn');
+        const calculatorModeView = document.getElementById('calculatorModeView');
+        const reverseModeView = document.getElementById('reverseModeView');
+
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const regionSelect = document.getElementById('regionSelect');
+        const airlineSelect = document.getElementById('airlineSelect');
+        const tierSelect = document.getElementById('tierSelect');
+        const customMilesInput = document.getElementById('customMilesInput');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+        const tripBtns = document.querySelectorAll('.trip-btn');
+        const currentConfigBadge = document.getElementById('currentConfigBadge');
+        const routeCountBadge = document.getElementById('routeCountBadge');
+        const routesContainer = document.getElementById('routesContainer');
+        const customResultSection = document.getElementById('customResultSection');
+        const emptyState = document.getElementById('emptyState');
+
+        // 反查模式 DOM 元素
+        const targetMilesInput = document.getElementById('targetMilesInput');
+        const maxCabinSelect = document.getElementById('maxCabinSelect');
+        const reverseSortSelect = document.getElementById('reverseSortSelect');
+        const reverseAirlineSelect = document.getElementById('reverseAirlineSelect');
+        const reverseTierSelect = document.getElementById('reverseTierSelect');
+        const reverseCountBadge = document.getElementById('reverseCountBadge');
+        const reverseResultsContainer = document.getElementById('reverseResultsContainer');
+        const reverseEmptyState = document.getElementById('reverseEmptyState');
+        const emptyTargetDisplay = document.getElementById('emptyTargetDisplay');
+
+        // 切換分頁模式
+        window.switchMode = function(mode) {
+            state.mode = mode;
+            const isCalc = mode === 'calculator';
+            calculatorModeView.classList.toggle('hidden', !isCalc);
+            reverseModeView.classList.toggle('hidden', isCalc);
+
+            tabCalculatorBtn.className = isCalc
+                ? 'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-white text-sky-700 shadow-sm cursor-pointer'
+                : 'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+
+            tabReverseBtn.className = !isCalc
+                ? 'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-white text-emerald-700 shadow-sm cursor-pointer'
+                : 'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+
+            if (!isCalc) {
+                renderReverseResults();
+            }
+        };
+
+        // 快捷設定目標哩程
+        window.setTargetMiles = function(val) {
+            state.targetMiles = val;
+            targetMilesInput.value = val;
+            renderReverseResults();
+        };
+
+        // 判斷艙等層級 (用於「最高艙等限制」篩選)
+        function getCabinLevel(cabinName) {
+            if (cabinName.includes('頭等')) return 4;
+            if (cabinName.includes('商務')) return 3;
+            if (cabinName.includes('豪華經濟')) return 2;
+            return 1; // 經濟艙
+        }
+
+        function isCabinAllowed(cabinLevel) {
+            if (state.maxCabin === 'economy') return cabinLevel <= 1;
+            if (state.maxCabin === 'premium') return cabinLevel <= 2;
+            if (state.maxCabin === 'business') return cabinLevel <= 3;
+            return true; // all
+        }
+
+        // 數字格式化（千分位）
+        function formatNum(num) {
+            return Math.round(num).toLocaleString('zh-TW');
+        }
+
+        // 計算哩程
+        function calcMiles(baseMiles, rate) {
+            if (rate === 0) return 0;
+            return Math.round(baseMiles * rate * (1 + state.tierBonus) * state.tripMultiplier);
+        }
+
+        // 更新設定提示徽章
+        function updateConfigBadge() {
+            const tripText = state.tripMultiplier === 2 ? '來回 (×2)' : '單程 (×1)';
+            const bonusPct = Math.round(state.tierBonus * 100);
+            currentConfigBadge.textContent = `目前設定：${tripText}｜卡籍加成 (+${bonusPct}%)`;
+        }
+
+        // 產生單一航空公司的詳細計算表格 HTML
+        function renderAirlineTable(airlineCode, baseMiles) {
+            const rule = AIRLINE_RULES[airlineCode];
+            let rowsHtml = '';
+
+            rule.cabins.forEach(cabinGroup => {
+                cabinGroup.tiers.forEach((tier, idx) => {
+                    const miles = calcMiles(baseMiles, tier.rate);
+                    const pct = Math.round(tier.rate * 100);
+                    const isZero = tier.rate === 0;
+                    const segDisplay = (airlineCode === 'BR' && tier.seg !== undefined)
+                        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-br/10 text-br text-[11px] font-semibold tabular-nums">${(tier.seg * state.tripMultiplier).toFixed(2).replace(/\.00$/, '')} 航段</span>`
+                        : '';
+
+                    rowsHtml += `
+                        <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/80 transition">
+                            ${idx === 0 ? `<td rowspan="${cabinGroup.tiers.length}" class="py-2 px-3 text-xs font-bold text-slate-700 bg-slate-50/50 border-r border-slate-100 align-middle">${cabinGroup.cabin}</td>` : ''}
+                            <td class="py-2 px-2.5 text-xs text-slate-700">
+                                <span class="font-medium">${tier.label}</span>
+                                <span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[11px]">${tier.booking}</span>
+                            </td>
+                            <td class="py-2 px-2 text-xs text-right font-semibold tabular-nums ${isZero ? 'text-slate-400' : 'text-slate-700'}">
+                                ${pct}%
+                            </td>
+                            <td class="py-2 px-3 text-xs text-right tabular-nums">
+                                <div class="font-bold text-sm ${isZero ? 'text-slate-400' : rule.colorClass}">
+                                    ${formatNum(miles)} <span class="text-[11px] font-normal text-slate-400">mi</span>
+                                </div>
+                                ${segDisplay}
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+
+            return `
+                <div class="rounded-xl border ${rule.borderClass} overflow-hidden bg-white flex flex-col h-full">
+                    <div class="px-3.5 py-2.5 ${rule.headerBg} flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-sm tracking-wide">${rule.code}</span>
+                            <span class="text-xs font-medium opacity-95">${rule.name}</span>
+                        </div>
+                        <span class="text-[11px] opacity-80 font-medium">${rule.enName}</span>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-1.5 px-3 w-28">艙等</th>
+                                    <th class="py-1.5 px-2.5">票種 / 子艙等</th>
+                                    <th class="py-1.5 px-2 text-right">比例</th>
+                                    <th class="py-1.5 px-3 text-right">預估哩程</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500 leading-snug">
+                        ${rule.note}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 取得要顯示的航空公司列表
+        function getActiveAirlines() {
+            if (state.airline === 'all') return ['BR', 'JX', 'CI'];
+            return [state.airline];
+        }
+
+        // 渲染自訂飛行距離試算區
+        function renderCustomResult() {
+            const val = parseFloat(state.customMiles);
+            if (!val || val <= 0 || isNaN(val)) {
+                customResultSection.classList.add('hidden');
+                customResultSection.innerHTML = '';
+                return;
+            }
+
+            const activeAirlines = getActiveAirlines();
+            const gridCols = activeAirlines.length === 1 ? 'grid-cols-1' : activeAirlines.length === 2 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 xl:grid-cols-3';
+
+            customResultSection.classList.remove('hidden');
+            customResultSection.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-sm border-2 border-sky-400 overflow-hidden page-break-inside-avoid">
+                    <div class="px-4 sm:px-6 py-3.5 bg-sky-50 border-b border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-sky-600 text-white text-xs font-bold">自訂航線</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                                單程飛行距離：<span class="text-sky-700 tabular-nums">${formatNum(val)} mi</span>
+                                <span class="text-xs font-normal text-slate-500 ml-1">(${state.tripMultiplier === 2 ? '以下為來回 ×2 試算' : '以下為單程 ×1 試算'})</span>
+                            </h3>
+                        </div>
+                        <button onclick="document.getElementById('customMilesInput').value=''; state.customMiles=''; renderCustomResult();" class="no-print text-xs font-semibold text-sky-700 hover:text-sky-900 underline cursor-pointer">
+                            清除自訂
+                        </button>
+                    </div>
+                    <div class="p-4 sm:p-5 grid ${gridCols} gap-4">
+                        ${activeAirlines.map(code => renderAirlineTable(code, val)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染航線清單卡片
+        function renderRoutes() {
+            const query = state.search.trim().toLowerCase();
+            const activeAirlines = getActiveAirlines();
+
+            const filtered = ROUTES_DATA.filter(route => {
+                // 區域篩選
+                if (state.region !== 'all' && route.region !== state.region) return false;
+                // 關鍵字搜尋（城市或機場代碼）
+                if (query) {
+                    const matchCity = route.city.toLowerCase().includes(query);
+                    const matchCode = route.code.toLowerCase().includes(query);
+                    const matchRegion = route.region.toLowerCase().includes(query);
+                    if (!matchCity && !matchCode && !matchRegion) return false;
+                }
+                return true;
+            });
+
+            routeCountBadge.textContent = `${filtered.length} 條航線`;
+
+            if (filtered.length === 0) {
+                routesContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const gridCols = activeAirlines.length === 1 ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-3';
+
+            routesContainer.innerHTML = filtered.map((route, idx) => {
+                // 預估代表性經濟艙與商務艙範圍（摘要顯示用）
+                const ecoMin = calcMiles(route.miles, 0.50);
+                const bizMax = calcMiles(route.miles, 1.75);
+                const cardId = `route-detail-${idx}`;
+
+                // 該航線實際直航國籍航空標示
+                const operatedBadges = route.airlines.map(a => {
+                    const badgeStyle = a === 'BR' ? 'bg-br-light text-br border-br/20'
+                        : a === 'JX' ? 'bg-jx-light text-jx-dark border-jx/20'
+                        : 'bg-ci-light text-ci-dark border-ci/20';
+                    return `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold border ${badgeStyle}">${a}</span>`;
+                }).join('');
+
+                return `
+                    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-shadow page-break-inside-avoid transition hover:border-slate-300">
+                        <!-- 卡片標頭（點擊可展開/收合） -->
+                        <div class="px-4 sm:px-5 py-3.5 bg-slate-50/70 hover:bg-slate-100/70 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2" onclick="toggleCard('${cardId}', this)">
+                            <div class="flex items-center gap-3">
+                                <span class="px-2 py-1 rounded-lg bg-slate-200/80 text-slate-700 text-xs font-bold shrink-0">${route.region}</span>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-base font-bold text-slate-900">台灣 ⇄ ${route.city}</h3>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono text-xs font-bold tracking-wider">${route.code}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
+                                        <span class="tabular-nums font-medium">單程距離約 <strong class="text-slate-700">${formatNum(route.miles)}</strong> mi</span>
+                                        <span class="text-slate-300">|</span>
+                                        <span class="flex items-center gap-1">參考直航：${operatedBadges}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between sm:justify-end gap-4 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
+                                <div class="text-left sm:text-right">
+                                    <div class="text-[11px] text-slate-400">${state.tripMultiplier === 2 ? '來回' : '單程'}預估範圍 (50% ~ 175%)</div>
+                                    <div class="text-sm font-bold text-sky-700 tabular-nums">
+                                        ${formatNum(ecoMin)} ~ ${formatNum(bizMax)} <span class="text-xs font-normal text-slate-500">mi</span>
+                                    </div>
+                                </div>
+                                <div class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 no-print chevron-icon transition-transform duration-200">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 卡片詳細表格區（預設前 3 筆或搜尋/篩選時展開） -->
+                        <div id="${cardId}" class="${(query || state.region !== 'all' || state.airline !== 'all' || idx < 3) ? 'block' : 'hidden'} p-4 border-t border-slate-200 bg-white">
+                            <div class="grid ${gridCols} gap-4">
+                                ${activeAirlines.map(code => renderAirlineTable(code, route.miles)).join('')}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 切換卡片展開 / 收合
+        window.toggleCard = function(cardId, headerEl) {
+            const el = document.getElementById(cardId);
+            if (!el) return;
+            const isHidden = el.classList.contains('hidden');
+            el.classList.toggle('hidden');
+            const icon = headerEl.querySelector('.chevron-icon');
+            if (icon) {
+                icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        };
+
+        // 渲染「缺口哩程反查」結果
+        function renderReverseResults() {
+            const target = parseInt(state.targetMiles, 10) || 0;
+            if (target <= 0) {
+                reverseCountBadge.textContent = '請輸入目標哩程';
+                reverseResultsContainer.innerHTML = '';
+                reverseEmptyState.classList.add('hidden');
+                return;
+            }
+
+            const activeAirlines = getActiveAirlines();
+            const recommendations = [];
+
+            // 遍歷所有直航航線 × 航空公司 × 可累積子艙等
+            ROUTES_DATA.forEach(route => {
+                route.airlines.forEach(airlineCode => {
+                    if (!activeAirlines.includes(airlineCode)) return;
+                    const rule = AIRLINE_RULES[airlineCode];
+                    if (!rule) return;
+
+                    const qualifyingOptions = [];
+
+                    rule.cabins.forEach(cabinGroup => {
+                        const lvl = getCabinLevel(cabinGroup.cabin);
+                        if (!isCabinAllowed(lvl)) return;
+
+                        cabinGroup.tiers.forEach(tier => {
+                            if (tier.rate <= 0) return; // 排除 0% 累積
+                            const earned = calcMiles(route.miles, tier.rate);
+                            if (earned >= target) {
+                                qualifyingOptions.push({
+                                    cabin: cabinGroup.cabin,
+                                    cabinLevel: lvl,
+                                    label: tier.label,
+                                    booking: tier.booking,
+                                    rate: tier.rate,
+                                    earned: earned,
+                                    overflow: earned - target
+                                });
+                            }
+                        });
+                    });
+
+                    if (qualifyingOptions.length > 0) {
+                        // 依溢出最少、艙等較低優先排序，找出「最低達標子艙等」
+                        qualifyingOptions.sort((a, b) => a.overflow - b.overflow || a.cabinLevel - b.cabinLevel || a.rate - b.rate);
+                        recommendations.push({
+                            route,
+                            airlineCode,
+                            rule,
+                            best: qualifyingOptions[0],
+                            allOptions: qualifyingOptions
+                        });
+                    }
+                });
+            });
+
+            // 整體結果排序
+            if (state.reverseSort === 'distance') {
+                recommendations.sort((a, b) => a.route.miles - b.route.miles || a.best.overflow - b.best.overflow);
+            } else {
+                // 預設：最精準達標（溢出哩程最少）
+                recommendations.sort((a, b) => a.best.overflow - b.best.overflow || a.route.miles - b.route.miles);
+            }
+
+            reverseCountBadge.textContent = `找到 ${recommendations.length} 個達標方案`;
+
+            if (recommendations.length === 0) {
+                reverseResultsContainer.innerHTML = '';
+                emptyTargetDisplay.textContent = formatNum(target);
+                reverseEmptyState.classList.remove('hidden');
+                return;
+            }
+
+            reverseEmptyState.classList.add('hidden');
+
+            reverseResultsContainer.innerHTML = recommendations.map((item, idx) => {
+                const { route, airlineCode, rule, best, allOptions } = item;
+                const detailId = `rev-detail-${idx}`;
+                const otherOptions = allOptions.slice(1);
+                const badgeStyle = airlineCode === 'BR' ? 'bg-br text-white'
+                    : airlineCode === 'JX' ? 'bg-jx-slate text-amber-100'
+                    : 'bg-ci text-white';
+
+                return `
+                    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-shadow page-break-inside-avoid transition hover:border-emerald-300">
+                        <div class="p-4 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition" onclick="toggleCard('${detailId}', this)">
+                            <!-- 左側：航點與航空資訊 -->
+                            <div class="flex items-start sm:items-center gap-3">
+                                <span class="px-2.5 py-1 rounded-lg ${badgeStyle} text-xs font-black tracking-wide shrink-0 mt-0.5 sm:mt-0">${airlineCode}</span>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-bold">${route.region}</span>
+                                        <h3 class="text-base font-bold text-slate-900">台灣 ⇄ ${route.city}</h3>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono text-xs font-bold">${route.code}</span>
+                                        <span class="text-xs text-slate-500 tabular-nums">單程 ${formatNum(route.miles)} mi</span>
+                                    </div>
+                                    <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                                        <span class="font-semibold text-slate-500">最低達標子艙等：</span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-900 font-bold">
+                                            ${best.cabin} · ${best.label}
+                                            <span class="font-mono bg-white px-1 rounded text-[11px] border border-sky-200">${best.booking}</span>
+                                            <span>(${Math.round(best.rate * 100)}%)</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 右側：累積哩程與溢出徽章 -->
+                            <div class="flex items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                                <div class="text-left lg:text-right">
+                                    <div class="text-[11px] text-slate-400">${state.tripMultiplier === 2 ? '來回' : '單程'}實際可獲得</div>
+                                    <div class="text-lg font-black text-slate-900 tabular-nums">
+                                        ${formatNum(best.earned)} <span class="text-xs font-normal text-slate-500">mi</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold tabular-nums whitespace-nowrap">
+                                        +${formatNum(best.overflow)} 哩
+                                    </span>
+                                    ${otherOptions.length > 0 ? `
+                                        <div class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 no-print chevron-icon transition-transform duration-200" title="展開其他達標艙等">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 其他達標子艙等列表 (可展開) -->
+                        ${otherOptions.length > 0 ? `
+                            <div id="${detailId}" class="hidden px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200">
+                                <div class="text-xs font-bold text-slate-600 mb-2">此航點其他也能達標的子艙等 (${otherOptions.length} 個選項)：</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                    ${otherOptions.map(opt => `
+                                        <div class="flex items-center justify-between px-3 py-2 bg-white rounded-xl border border-slate-200 text-xs">
+                                            <div>
+                                                <span class="font-bold text-slate-800">${opt.cabin}</span>
+                                                <span class="text-slate-500 ml-1">${opt.label}</span>
+                                                <span class="font-mono bg-slate-100 text-slate-700 px-1 rounded ml-1">${opt.booking}</span>
+                                                <span class="text-slate-400 ml-1">(${Math.round(opt.rate * 100)}%)</span>
+                                            </div>
+                                            <div class="text-right tabular-nums shrink-0 ml-2">
+                                                <div class="font-bold text-slate-900">${formatNum(opt.earned)} mi</div>
+                                                <div class="text-[11px] text-emerald-700 font-semibold">+${formatNum(opt.overflow)} 哩</div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 全部重新渲染
+        function renderAll() {
+            updateConfigBadge();
+            renderCustomResult();
+            renderRoutes();
+            if (state.mode === 'reverse') {
+                renderReverseResults();
+            }
+        }
+
+        // 同步兩個模式的航空公司 / 卡籍下拉選單
+        function syncSharedControls() {
+            airlineSelect.value = state.airline;
+            reverseAirlineSelect.value = state.airline;
+            tierSelect.value = String(state.tierBonus);
+            reverseTierSelect.value = String(state.tierBonus);
+        }
+
+        // 事件監聽綁定
+        searchInput.addEventListener('input', (e) => {
+            state.search = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !state.search);
+            renderRoutes();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            state.search = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderRoutes();
+        });
+
+        regionSelect.addEventListener('change', (e) => {
+            state.region = e.target.value;
+            renderRoutes();
+        });
+
+        airlineSelect.addEventListener('change', (e) => {
+            state.airline = e.target.value;
+            syncSharedControls();
+            renderAll();
+        });
+
+        reverseAirlineSelect.addEventListener('change', (e) => {
+            state.airline = e.target.value;
+            syncSharedControls();
+            renderAll();
+        });
+
+        tierSelect.addEventListener('change', (e) => {
+            state.tierBonus = parseFloat(e.target.value) || 0;
+            syncSharedControls();
+            renderAll();
+        });
+
+        reverseTierSelect.addEventListener('change', (e) => {
+            state.tierBonus = parseFloat(e.target.value) || 0;
+            syncSharedControls();
+            renderAll();
+        });
+
+        targetMilesInput.addEventListener('input', (e) => {
+            state.targetMiles = e.target.value;
+            renderReverseResults();
+        });
+
+        maxCabinSelect.addEventListener('change', (e) => {
+            state.maxCabin = e.target.value;
+            renderReverseResults();
+        });
+
+        reverseSortSelect.addEventListener('change', (e) => {
+            state.reverseSort = e.target.value;
+            renderReverseResults();
+        });
+
+        tripBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.tripMultiplier = parseInt(btn.getAttribute('data-trip'), 10);
+                tripBtns.forEach(b => {
+                    const active = parseInt(b.getAttribute('data-trip'), 10) === state.tripMultiplier;
+                    b.className = active
+                        ? 'trip-btn py-1.5 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm cursor-pointer'
+                        : 'trip-btn py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+                });
+                renderAll();
+            });
+        });
+
+        customMilesInput.addEventListener('input', (e) => {
+            state.customMiles = e.target.value;
+            renderCustomResult();
+        });
+
+        resetFiltersBtn.addEventListener('click', () => {
+            state.search = '';
+            state.region = 'all';
+            state.airline = 'all';
+            state.tripMultiplier = 2;
+            state.tierBonus = 0;
+            state.customMiles = '';
+
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            regionSelect.value = 'all';
+            syncSharedControls();
+            customMilesInput.value = '';
+
+            tripBtns.forEach(b => {
+                const active = parseInt(b.getAttribute('data-trip'), 10) === 2;
+                b.className = active
+                    ? 'trip-btn py-1.5 rounded-lg text-sm font-semibold transition bg-white text-sky-700 shadow-sm cursor-pointer'
+                    : 'trip-btn py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+            });
+
+            renderAll();
+        });
+
+        // 初始化渲染
+        document.addEventListener('DOMContentLoaded', renderAll);
+    </script>
+</body>
+</html>
